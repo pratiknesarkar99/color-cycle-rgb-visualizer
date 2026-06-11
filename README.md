@@ -35,11 +35,10 @@ colorcycle/
 
 ## Dev stages
 
-This project was built incrementally across four stages:
-
 | Stage | Focus |
 |-------|-------|
 | 1 | HTML structure + CSS, no JS |
 | 2 | Core JS: validation, cycle, start/stop |
 | 3 | Bonus features: interval slider, format switcher |
 | 4 | Refactor: ES modules, blur validation, README |
+| 5 | Efficiency: CHANNELS config, parse-once increments, conditional HSL |

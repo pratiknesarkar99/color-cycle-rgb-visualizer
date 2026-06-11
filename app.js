@@ -1,78 +1,76 @@
 // app.js — orchestration only.
-// Imports utilities and DOM helpers, owns state, wires events.
 
 import { wrap, fromHex, isValidHex, formatColor } from './utils.js';
 import { els, renderColor, setFieldValidity, setInputsLocked, setButtonState } from './dom.js';
 
+// ── Channel config ─────────────────────────────────────
+// Single source of truth for the r/g/b channel structure.
+// Drives validation, blur listeners, and tick math — no repetition.
+const CHANNELS = [
+  { id: 'r', valId: 'rVal', incId: 'rInc', errId: 'rErr' },
+  { id: 'g', valId: 'gVal', incId: 'gInc', errId: 'gErr' },
+  { id: 'b', valId: 'bVal', incId: 'bInc', errId: 'bErr' },
+];
+
 // ── State ──────────────────────────────────────────────
-let r = 0;
-let g = 128;
-let b = 255;
+let rgb = { r: 0, g: 128, b: 255 };
+
+// Increments are parsed once on Start, not on every tick.
+let increments = { r: 0, g: 0, b: 0 };
+
 let timer = null;
 let intervalMs = 250;
 
-// ── Internal helpers ───────────────────────────────────
+// ── Helpers ────────────────────────────────────────────
 
 function currentFormat() {
   return els.formatSelect.value;
 }
 
 function updateDisplay() {
+  const { r, g, b } = rgb;
   renderColor(r, g, b, formatColor(r, g, b, currentFormat()));
 }
 
 // ── Validation ─────────────────────────────────────────
 
-const CHANNEL_FIELDS = [
-  { inputId: 'rVal', errorId: 'rErr' },
-  { inputId: 'gVal', errorId: 'gErr' },
-  { inputId: 'bVal', errorId: 'bErr' },
-];
-
-function validateField(inputId, errorId) {
-  const valid = isValidHex(els.inputs[inputId].value);
-  setFieldValidity(inputId, errorId, valid);
+function validateChannel({ valId, errId }) {
+  const valid = isValidHex(els.inputs[valId].value);
+  setFieldValidity(valId, errId, valid);
   return valid;
 }
 
-function validateAllFields() {
-  return CHANNEL_FIELDS.every(({ inputId, errorId }) =>
-    validateField(inputId, errorId)
-  );
+function validateAllChannels() {
+  return CHANNELS.every(validateChannel);
 }
 
 // ── Cycle ──────────────────────────────────────────────
 
 function tick() {
-  const rInc = parseInt(els.inputs.rInc.value, 10) || 0;
-  const gInc = parseInt(els.inputs.gInc.value, 10) || 0;
-  const bInc = parseInt(els.inputs.bInc.value, 10) || 0;
-
-  r = wrap(r + rInc);
-  g = wrap(g + gInc);
-  b = wrap(b + bInc);
-
+  rgb.r = wrap(rgb.r + increments.r);
+  rgb.g = wrap(rgb.g + increments.g);
+  rgb.b = wrap(rgb.b + increments.b);
   updateDisplay();
 }
 
 function startCycle() {
-  if (!validateAllFields()) return;
+  if (!validateAllChannels()) return;
 
-  r = fromHex(els.inputs.rVal.value.trim());
-  g = fromHex(els.inputs.gVal.value.trim());
-  b = fromHex(els.inputs.bVal.value.trim());
+  // Parse starting values and increments once, store for the duration of the cycle.
+  CHANNELS.forEach(({ id, valId, incId }) => {
+    rgb[id]        = fromHex(els.inputs[valId].value.trim());
+    increments[id] = parseInt(els.inputs[incId].value, 10) || 0;
+  });
 
   updateDisplay();
   setInputsLocked(true);
   setButtonState('running');
-
   timer = setInterval(tick, intervalMs);
 }
 
 function stopCycle() {
   clearInterval(timer);
   timer = null;
-
   setInputsLocked(false);
   setButtonState('stopped');
 }
@@ -87,19 +85,14 @@ els.toggleBtn.addEventListener('click', () => {
   }
 });
 
-// Validate each value input on blur so errors appear as the user tabs away,
-// not only on Start. Increment fields are intentionally excluded since
-// any integer (including negatives) is valid there.
-CHANNEL_FIELDS.forEach(({ inputId, errorId }) => {
-  els.inputs[inputId].addEventListener('blur', () => {
-    validateField(inputId, errorId);
-  });
+// Blur validation wired from CHANNELS config, not repeated per field.
+CHANNELS.forEach(channel => {
+  els.inputs[channel.valId].addEventListener('blur', () => validateChannel(channel));
 });
 
 els.intervalSlider.addEventListener('input', () => {
   intervalMs = els.intervalSlider.value * 125;
   els.intervalVal.textContent = `${intervalMs}ms`;
-
   if (timer) {
     clearInterval(timer);
     timer = setInterval(tick, intervalMs);
