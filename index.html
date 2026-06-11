@@ -20,28 +20,13 @@
           <legend class="channel__name">Red</legend>
           <div class="field">
             <label class="field__label" for="rVal">Starting value</label>
-            <input
-              class="field__input"
-              id="rVal"
-              type="text"
-              maxlength="2"
-              value="00"
-              placeholder="00"
-              autocomplete="off"
-            />
+            <input class="field__input" id="rVal" type="text" maxlength="2" value="00" placeholder="00" autocomplete="off" />
             <span class="field__hint">Hex: 00 – FF</span>
             <span class="field__error" id="rErr" aria-live="polite"></span>
           </div>
           <div class="field">
             <label class="field__label" for="rInc">Increment</label>
-            <input
-              class="field__input"
-              id="rInc"
-              type="text"
-              maxlength="3"
-              value="5"
-              autocomplete="off"
-            />
+            <input class="field__input" id="rInc" type="text" maxlength="3" value="5" autocomplete="off" />
           </div>
         </fieldset>
 
@@ -49,28 +34,13 @@
           <legend class="channel__name">Green</legend>
           <div class="field">
             <label class="field__label" for="gVal">Starting value</label>
-            <input
-              class="field__input"
-              id="gVal"
-              type="text"
-              maxlength="2"
-              value="80"
-              placeholder="00"
-              autocomplete="off"
-            />
+            <input class="field__input" id="gVal" type="text" maxlength="2" value="80" placeholder="00" autocomplete="off" />
             <span class="field__hint">Hex: 00 – FF</span>
             <span class="field__error" id="gErr" aria-live="polite"></span>
           </div>
           <div class="field">
             <label class="field__label" for="gInc">Increment</label>
-            <input
-              class="field__input"
-              id="gInc"
-              type="text"
-              maxlength="3"
-              value="10"
-              autocomplete="off"
-            />
+            <input class="field__input" id="gInc" type="text" maxlength="3" value="10" autocomplete="off" />
           </div>
         </fieldset>
 
@@ -78,28 +48,13 @@
           <legend class="channel__name">Blue</legend>
           <div class="field">
             <label class="field__label" for="bVal">Starting value</label>
-            <input
-              class="field__input"
-              id="bVal"
-              type="text"
-              maxlength="2"
-              value="FF"
-              placeholder="00"
-              autocomplete="off"
-            />
+            <input class="field__input" id="bVal" type="text" maxlength="2" value="FF" placeholder="00" autocomplete="off" />
             <span class="field__hint">Hex: 00 – FF</span>
             <span class="field__error" id="bErr" aria-live="polite"></span>
           </div>
           <div class="field">
             <label class="field__label" for="bInc">Increment</label>
-            <input
-              class="field__input"
-              id="bInc"
-              type="text"
-              maxlength="3"
-              value="7"
-              autocomplete="off"
-            />
+            <input class="field__input" id="bInc" type="text" maxlength="3" value="7" autocomplete="off" />
           </div>
         </fieldset>
       </form>
@@ -109,17 +64,9 @@
           Start
         </button>
 
-        <!-- Stage 3: interval + format controls -->
         <div class="control-group">
           <label class="control-group__label" for="intervalSlider">Interval</label>
-          <input
-            type="range"
-            id="intervalSlider"
-            min="1"
-            max="16"
-            value="2"
-            step="1"
-          />
+          <input type="range" id="intervalSlider" min="1" max="16" value="2" step="1" />
           <span class="control-group__value" id="intervalVal">250ms</span>
         </div>
 
@@ -134,6 +81,6 @@
       </div>
     </main>
 
-    <script src="app.js"></script>
+    <script type="module" src="app.js"></script>
   </body>
 </html>

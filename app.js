@@ -1,25 +1,8 @@
-// ── Element refs ───────────────────────────────────────
-const colorBox      = document.getElementById('colorBox');
-const colorLabel    = document.getElementById('colorLabel');
-const toggleBtn     = document.getElementById('toggleBtn');
-const intervalSlider = document.getElementById('intervalSlider');
-const intervalVal   = document.getElementById('intervalVal');
-const formatSelect  = document.getElementById('formatSelect');
+// app.js — orchestration only.
+// Imports utilities and DOM helpers, owns state, wires events.
 
-const inputs = {
-  rVal: document.getElementById('rVal'),
-  rInc: document.getElementById('rInc'),
-  gVal: document.getElementById('gVal'),
-  gInc: document.getElementById('gInc'),
-  bVal: document.getElementById('bVal'),
-  bInc: document.getElementById('bInc'),
-};
-
-const errors = {
-  rErr: document.getElementById('rErr'),
-  gErr: document.getElementById('gErr'),
-  bErr: document.getElementById('bErr'),
-};
+import { wrap, fromHex, isValidHex, formatColor } from './utils.js';
+import { els, renderColor, setFieldValidity, setInputsLocked, setButtonState } from './dom.js';
 
 // ── State ──────────────────────────────────────────────
 let r = 0;
@@ -28,144 +11,60 @@ let b = 255;
 let timer = null;
 let intervalMs = 250;
 
-// ── Helpers ────────────────────────────────────────────
+// ── Internal helpers ───────────────────────────────────
 
-function wrap(value) {
-  return ((value % 256) + 256) % 256;
+function currentFormat() {
+  return els.formatSelect.value;
 }
 
-function toHex2(n) {
-  return Math.round(n).toString(16).padStart(2, '0').toUpperCase();
-}
-
-function fromHex(str) {
-  return parseInt(str, 16);
-}
-
-// ── Stage 3: color format converters ──────────────────
-
-// Pure function: takes r, g, b integers (0–255),
-// returns [h (0–360), s (0–100), l (0–100)].
-function rgbToHsl(r, g, b) {
-  const rn = r / 255;
-  const gn = g / 255;
-  const bn = b / 255;
-
-  const max = Math.max(rn, gn, bn);
-  const min = Math.min(rn, gn, bn);
-  const delta = max - min;
-
-  let h = 0;
-  let s = 0;
-  const l = (max + min) / 2;
-
-  if (delta !== 0) {
-    s = delta / (1 - Math.abs(2 * l - 1));
-
-    switch (max) {
-      case rn: h = ((gn - bn) / delta + (gn < bn ? 6 : 0)) / 6; break;
-      case gn: h = ((bn - rn) / delta + 2) / 6; break;
-      case bn: h = ((rn - gn) / delta + 4) / 6; break;
-    }
-  }
-
-  return [
-    Math.round(h * 360),
-    Math.round(s * 100),
-    Math.round(l * 100),
-  ];
-}
-
-// Returns the formatted color string based on the selected format.
-function formatColor(r, g, b) {
-  const format = formatSelect.value;
-
-  if (format === 'rgb') {
-    return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
-  }
-
-  if (format === 'hsl') {
-    const [h, s, l] = rgbToHsl(Math.round(r), Math.round(g), Math.round(b));
-    return `hsl(${h}, ${s}%, ${l}%)`;
-  }
-
-  return `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`;
+function updateDisplay() {
+  renderColor(r, g, b, formatColor(r, g, b, currentFormat()));
 }
 
 // ── Validation ─────────────────────────────────────────
 
-function isValidHex(str) {
-  return /^[0-9a-fA-F]{1,2}$/.test(str.trim());
+const CHANNEL_FIELDS = [
+  { inputId: 'rVal', errorId: 'rErr' },
+  { inputId: 'gVal', errorId: 'gErr' },
+  { inputId: 'bVal', errorId: 'bErr' },
+];
+
+function validateField(inputId, errorId) {
+  const valid = isValidHex(els.inputs[inputId].value);
+  setFieldValidity(inputId, errorId, valid);
+  return valid;
 }
 
-function validateInputs() {
-  const channels = [
-    { inputId: 'rVal', errorId: 'rErr' },
-    { inputId: 'gVal', errorId: 'gErr' },
-    { inputId: 'bVal', errorId: 'bErr' },
-  ];
-
-  let allValid = true;
-
-  channels.forEach(({ inputId, errorId }) => {
-    const input = inputs[inputId];
-    const error = errors[errorId];
-    const valid = isValidHex(input.value);
-
-    input.classList.toggle('is-invalid', !valid);
-    error.textContent = valid ? '' : 'Enter a hex value (00 – FF)';
-
-    if (!valid) allValid = false;
-  });
-
-  return allValid;
+function validateAllFields() {
+  return CHANNEL_FIELDS.every(({ inputId, errorId }) =>
+    validateField(inputId, errorId)
+  );
 }
 
-// ── DOM updates ────────────────────────────────────────
-
-// Separated from applyColor so a format change while stopped
-// still updates the label without triggering a full color repaint.
-function updateLabel() {
-  colorLabel.textContent = formatColor(r, g, b);
-}
-
-function applyColor() {
-  colorBox.style.backgroundColor = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
-  updateLabel();
-}
-
-function setInputsLocked(locked) {
-  Object.values(inputs).forEach(input => {
-    input.disabled = locked;
-  });
-}
-
-// ── Cycle logic ────────────────────────────────────────
+// ── Cycle ──────────────────────────────────────────────
 
 function tick() {
-  const rInc = parseInt(inputs.rInc.value, 10) || 0;
-  const gInc = parseInt(inputs.gInc.value, 10) || 0;
-  const bInc = parseInt(inputs.bInc.value, 10) || 0;
+  const rInc = parseInt(els.inputs.rInc.value, 10) || 0;
+  const gInc = parseInt(els.inputs.gInc.value, 10) || 0;
+  const bInc = parseInt(els.inputs.bInc.value, 10) || 0;
 
   r = wrap(r + rInc);
   g = wrap(g + gInc);
   b = wrap(b + bInc);
 
-  applyColor();
+  updateDisplay();
 }
 
 function startCycle() {
-  if (!validateInputs()) return;
+  if (!validateAllFields()) return;
 
-  r = fromHex(inputs.rVal.value.trim());
-  g = fromHex(inputs.gVal.value.trim());
-  b = fromHex(inputs.bVal.value.trim());
+  r = fromHex(els.inputs.rVal.value.trim());
+  g = fromHex(els.inputs.gVal.value.trim());
+  b = fromHex(els.inputs.bVal.value.trim());
 
-  applyColor();
+  updateDisplay();
   setInputsLocked(true);
-
-  toggleBtn.textContent = 'Stop';
-  toggleBtn.dataset.state = 'running';
+  setButtonState('running');
 
   timer = setInterval(tick, intervalMs);
 }
@@ -175,36 +74,39 @@ function stopCycle() {
   timer = null;
 
   setInputsLocked(false);
-
-  toggleBtn.textContent = 'Start';
-  toggleBtn.dataset.state = 'stopped';
+  setButtonState('stopped');
 }
 
 // ── Event listeners ────────────────────────────────────
 
-toggleBtn.addEventListener('click', () => {
-  if (toggleBtn.dataset.state === 'stopped') {
+els.toggleBtn.addEventListener('click', () => {
+  if (els.toggleBtn.dataset.state === 'stopped') {
     startCycle();
   } else {
     stopCycle();
   }
 });
 
-// Slider maps 1–16 steps to 125ms–2000ms (each step = 125ms).
-intervalSlider.addEventListener('input', () => {
-  intervalMs = intervalSlider.value * 125;
-  intervalVal.textContent = `${intervalMs}ms`;
+// Validate each value input on blur so errors appear as the user tabs away,
+// not only on Start. Increment fields are intentionally excluded since
+// any integer (including negatives) is valid there.
+CHANNEL_FIELDS.forEach(({ inputId, errorId }) => {
+  els.inputs[inputId].addEventListener('blur', () => {
+    validateField(inputId, errorId);
+  });
+});
 
-  // If already running, restart the interval at the new speed.
+els.intervalSlider.addEventListener('input', () => {
+  intervalMs = els.intervalSlider.value * 125;
+  els.intervalVal.textContent = `${intervalMs}ms`;
+
   if (timer) {
     clearInterval(timer);
     timer = setInterval(tick, intervalMs);
   }
 });
 
-// Format change takes effect immediately, even while stopped.
-formatSelect.addEventListener('change', updateLabel);
+els.formatSelect.addEventListener('change', updateDisplay);
 
 // ── Init ───────────────────────────────────────────────
-
-applyColor();
+updateDisplay();
