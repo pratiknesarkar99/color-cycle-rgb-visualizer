@@ -2,6 +2,11 @@
 
 An interactive RGB color cycling tool. Set starting hex values and increment rates per channel, then watch the color shift continuously over time.
 
+<img width="822" height="654" alt="image" src="https://github.com/user-attachments/assets/07ea02e1-e961-4929-aaec-5ec8037c6465" />
+
+<img width="870" height="633" alt="image" src="https://github.com/user-attachments/assets/5558da2b-115c-441c-97fe-3bb9b765028c" />
+
+
 ## Features
 
 - Per-channel hex input with inline validation
