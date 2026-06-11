@@ -108,6 +108,29 @@
         <button class="btn btn--primary" id="toggleBtn" type="button" data-state="stopped">
           Start
         </button>
+
+        <!-- Stage 3: interval + format controls -->
+        <div class="control-group">
+          <label class="control-group__label" for="intervalSlider">Interval</label>
+          <input
+            type="range"
+            id="intervalSlider"
+            min="1"
+            max="16"
+            value="2"
+            step="1"
+          />
+          <span class="control-group__value" id="intervalVal">250ms</span>
+        </div>
+
+        <div class="control-group">
+          <label class="control-group__label" for="formatSelect">Format</label>
+          <select id="formatSelect">
+            <option value="hex">Hex</option>
+            <option value="rgb">RGB</option>
+            <option value="hsl">HSL</option>
+          </select>
+        </div>
       </div>
     </main>
 

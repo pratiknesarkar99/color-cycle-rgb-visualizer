@@ -88,7 +88,6 @@ body {
   padding: 0;
 }
 
-/* Channel accent colors */
 .channel--red   .channel__name { color: #b91c1c; }
 .channel--green .channel__name { color: #15803d; }
 .channel--blue  .channel__name { color: #1d4ed8; }
@@ -139,11 +138,12 @@ body {
   min-height: 1em;
 }
 
-/* ── Controls ─────────────────────────────────────── */
+/* ── Controls row ─────────────────────────────────── */
 .controls {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 16px;
+  flex-wrap: wrap;
 }
 
 .btn {
@@ -154,6 +154,7 @@ body {
   border: 1px solid transparent;
   cursor: pointer;
   transition: background 0.15s, transform 0.1s;
+  white-space: nowrap;
 }
 
 .btn:active {
@@ -178,4 +179,45 @@ body {
 
 .btn--primary[data-state="running"]:hover {
   background: #fff5f5;
+}
+
+/* ── Stage 3: control group (slider + select) ─────── */
+.control-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.control-group__label {
+  font-size: 0.8rem;
+  color: #6b7280;
+  white-space: nowrap;
+}
+
+.control-group__value {
+  font-size: 0.8rem;
+  font-weight: 500;
+  font-family: monospace;
+  color: #111;
+  min-width: 48px;
+}
+
+input[type="range"] {
+  width: 100px;
+  accent-color: #6366f1;
+}
+
+select {
+  padding: 5px 8px;
+  font-size: 0.85rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: #111;
+  cursor: pointer;
+  outline: none;
+}
+
+select:focus {
+  border-color: #6366f1;
 }

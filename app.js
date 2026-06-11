@@ -1,7 +1,10 @@
 // ── Element refs ───────────────────────────────────────
-const colorBox   = document.getElementById('colorBox');
-const colorLabel = document.getElementById('colorLabel');
-const toggleBtn  = document.getElementById('toggleBtn');
+const colorBox      = document.getElementById('colorBox');
+const colorLabel    = document.getElementById('colorLabel');
+const toggleBtn     = document.getElementById('toggleBtn');
+const intervalSlider = document.getElementById('intervalSlider');
+const intervalVal   = document.getElementById('intervalVal');
+const formatSelect  = document.getElementById('formatSelect');
 
 const inputs = {
   rVal: document.getElementById('rVal'),
@@ -23,35 +26,78 @@ let r = 0;
 let g = 128;
 let b = 255;
 let timer = null;
-
-const INTERVAL_MS = 250;
+let intervalMs = 250;
 
 // ── Helpers ────────────────────────────────────────────
 
-// Wrap a value within 0–255 so the cycle is continuous.
 function wrap(value) {
   return ((value % 256) + 256) % 256;
 }
 
-// Convert an integer 0–255 to a two-character uppercase hex string.
 function toHex2(n) {
   return Math.round(n).toString(16).padStart(2, '0').toUpperCase();
 }
 
-// Parse a hex string (1–2 chars) to an integer.
 function fromHex(str) {
   return parseInt(str, 16);
 }
 
+// ── Stage 3: color format converters ──────────────────
+
+// Pure function: takes r, g, b integers (0–255),
+// returns [h (0–360), s (0–100), l (0–100)].
+function rgbToHsl(r, g, b) {
+  const rn = r / 255;
+  const gn = g / 255;
+  const bn = b / 255;
+
+  const max = Math.max(rn, gn, bn);
+  const min = Math.min(rn, gn, bn);
+  const delta = max - min;
+
+  let h = 0;
+  let s = 0;
+  const l = (max + min) / 2;
+
+  if (delta !== 0) {
+    s = delta / (1 - Math.abs(2 * l - 1));
+
+    switch (max) {
+      case rn: h = ((gn - bn) / delta + (gn < bn ? 6 : 0)) / 6; break;
+      case gn: h = ((bn - rn) / delta + 2) / 6; break;
+      case bn: h = ((rn - gn) / delta + 4) / 6; break;
+    }
+  }
+
+  return [
+    Math.round(h * 360),
+    Math.round(s * 100),
+    Math.round(l * 100),
+  ];
+}
+
+// Returns the formatted color string based on the selected format.
+function formatColor(r, g, b) {
+  const format = formatSelect.value;
+
+  if (format === 'rgb') {
+    return `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+  }
+
+  if (format === 'hsl') {
+    const [h, s, l] = rgbToHsl(Math.round(r), Math.round(g), Math.round(b));
+    return `hsl(${h}, ${s}%, ${l}%)`;
+  }
+
+  return `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`;
+}
+
 // ── Validation ─────────────────────────────────────────
 
-// Returns true if the string is a valid 1–2 digit hex value.
 function isValidHex(str) {
   return /^[0-9a-fA-F]{1,2}$/.test(str.trim());
 }
 
-// Validates all three value inputs. Marks invalid ones, clears valid ones.
-// Returns true only if all three pass.
 function validateInputs() {
   const channels = [
     { inputId: 'rVal', errorId: 'rErr' },
@@ -77,13 +123,17 @@ function validateInputs() {
 
 // ── DOM updates ────────────────────────────────────────
 
-function applyColor() {
-  const hex = `#${toHex2(r)}${toHex2(g)}${toHex2(b)}`;
-  colorBox.style.backgroundColor = hex;
-  colorLabel.textContent = hex;
+// Separated from applyColor so a format change while stopped
+// still updates the label without triggering a full color repaint.
+function updateLabel() {
+  colorLabel.textContent = formatColor(r, g, b);
 }
 
-// Lock or unlock the value/increment inputs.
+function applyColor() {
+  colorBox.style.backgroundColor = `rgb(${Math.round(r)}, ${Math.round(g)}, ${Math.round(b)})`;
+  updateLabel();
+}
+
 function setInputsLocked(locked) {
   Object.values(inputs).forEach(input => {
     input.disabled = locked;
@@ -117,7 +167,7 @@ function startCycle() {
   toggleBtn.textContent = 'Stop';
   toggleBtn.dataset.state = 'running';
 
-  timer = setInterval(tick, INTERVAL_MS);
+  timer = setInterval(tick, intervalMs);
 }
 
 function stopCycle() {
@@ -140,7 +190,21 @@ toggleBtn.addEventListener('click', () => {
   }
 });
 
+// Slider maps 1–16 steps to 125ms–2000ms (each step = 125ms).
+intervalSlider.addEventListener('input', () => {
+  intervalMs = intervalSlider.value * 125;
+  intervalVal.textContent = `${intervalMs}ms`;
+
+  // If already running, restart the interval at the new speed.
+  if (timer) {
+    clearInterval(timer);
+    timer = setInterval(tick, intervalMs);
+  }
+});
+
+// Format change takes effect immediately, even while stopped.
+formatSelect.addEventListener('change', updateLabel);
+
 // ── Init ───────────────────────────────────────────────
 
-// Render the initial color so the box isn't blank on load.
 applyColor();
