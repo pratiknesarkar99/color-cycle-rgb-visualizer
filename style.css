@@ -1,0 +1,181 @@
+/* ── Reset & base ─────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: #1a1a1a;
+  background: #f5f5f4;
+  min-height: 100vh;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+}
+
+/* ── Layout ───────────────────────────────────────── */
+.container {
+  width: 100%;
+  max-width: 640px;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ── Typography ───────────────────────────────────── */
+.app-title {
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #111;
+}
+
+.app-subtitle {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-top: -1rem;
+}
+
+/* ── Color box ────────────────────────────────────── */
+.color-box {
+  width: 100%;
+  height: 200px;
+  border-radius: 12px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-start;
+  padding: 12px 16px;
+}
+
+.color-label {
+  font-family: monospace;
+  font-size: 0.85rem;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+
+/* ── Channel grid ─────────────────────────────────── */
+.channels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+
+/* ── Fieldset / channel card ──────────────────────── */
+.channel {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 14px 12px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.channel__name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  padding: 0;
+}
+
+/* Channel accent colors */
+.channel--red   .channel__name { color: #b91c1c; }
+.channel--green .channel__name { color: #15803d; }
+.channel--blue  .channel__name { color: #1d4ed8; }
+
+/* ── Fields ───────────────────────────────────────── */
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.field__label {
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+
+.field__input {
+  width: 100%;
+  padding: 6px 8px;
+  font-size: 0.9rem;
+  font-family: monospace;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fafafa;
+  color: #111;
+  outline: none;
+  transition: border-color 0.15s;
+}
+
+.field__input:focus {
+  border-color: #6366f1;
+  background: #fff;
+}
+
+.field__input.is-invalid {
+  border-color: #ef4444;
+  background: #fff5f5;
+}
+
+.field__hint {
+  font-size: 0.7rem;
+  color: #9ca3af;
+}
+
+.field__error {
+  font-size: 0.72rem;
+  color: #dc2626;
+  min-height: 1em;
+}
+
+/* ── Controls ─────────────────────────────────────── */
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn {
+  padding: 9px 28px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background 0.15s, transform 0.1s;
+}
+
+.btn:active {
+  transform: scale(0.97);
+}
+
+.btn--primary {
+  background: #111;
+  color: #fff;
+  border-color: #111;
+}
+
+.btn--primary:hover {
+  background: #333;
+}
+
+.btn--primary[data-state="running"] {
+  background: #fff;
+  color: #dc2626;
+  border-color: #dc2626;
+}
+
+.btn--primary[data-state="running"]:hover {
+  background: #fff5f5;
+}

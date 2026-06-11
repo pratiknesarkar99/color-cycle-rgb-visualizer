@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ColorCycle</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <h1 class="app-title">ColorCycle</h1>
+      <p class="app-subtitle">Watch how small RGB changes shift color over time.</p>
+
+      <div class="color-box" id="colorBox" style="background-color: #008080;">
+        <span class="color-label" id="colorLabel">#008080</span>
+      </div>
+
+      <form class="channels" id="colorForm" novalidate>
+        <fieldset class="channel channel--red">
+          <legend class="channel__name">Red</legend>
+          <div class="field">
+            <label class="field__label" for="rVal">Starting value</label>
+            <input
+              class="field__input"
+              id="rVal"
+              type="text"
+              maxlength="2"
+              value="00"
+              placeholder="00"
+              autocomplete="off"
+            />
+            <span class="field__hint">Hex: 00 – FF</span>
+            <span class="field__error" id="rErr" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="rInc">Increment</label>
+            <input
+              class="field__input"
+              id="rInc"
+              type="text"
+              maxlength="3"
+              value="5"
+              autocomplete="off"
+            />
+          </div>
+        </fieldset>
+
+        <fieldset class="channel channel--green">
+          <legend class="channel__name">Green</legend>
+          <div class="field">
+            <label class="field__label" for="gVal">Starting value</label>
+            <input
+              class="field__input"
+              id="gVal"
+              type="text"
+              maxlength="2"
+              value="80"
+              placeholder="00"
+              autocomplete="off"
+            />
+            <span class="field__hint">Hex: 00 – FF</span>
+            <span class="field__error" id="gErr" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="gInc">Increment</label>
+            <input
+              class="field__input"
+              id="gInc"
+              type="text"
+              maxlength="3"
+              value="10"
+              autocomplete="off"
+            />
+          </div>
+        </fieldset>
+
+        <fieldset class="channel channel--blue">
+          <legend class="channel__name">Blue</legend>
+          <div class="field">
+            <label class="field__label" for="bVal">Starting value</label>
+            <input
+              class="field__input"
+              id="bVal"
+              type="text"
+              maxlength="2"
+              value="FF"
+              placeholder="00"
+              autocomplete="off"
+            />
+            <span class="field__hint">Hex: 00 – FF</span>
+            <span class="field__error" id="bErr" aria-live="polite"></span>
+          </div>
+          <div class="field">
+            <label class="field__label" for="bInc">Increment</label>
+            <input
+              class="field__input"
+              id="bInc"
+              type="text"
+              maxlength="3"
+              value="7"
+              autocomplete="off"
+            />
+          </div>
+        </fieldset>
+      </form>
+
+      <div class="controls">
+        <button class="btn btn--primary" id="toggleBtn" type="button" data-state="stopped">
+          Start
+        </button>
+      </div>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
